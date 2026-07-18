@@ -6,6 +6,7 @@ class SosAlertDto {
   final String complexId;
   final String flatId;
   final String flatNumber;
+  final String buildingName;
   final String reporterUserId;
   final SosStatus status;
   final String? resolvedAt;
@@ -16,6 +17,7 @@ class SosAlertDto {
     required this.complexId,
     required this.flatId,
     required this.flatNumber,
+    required this.buildingName,
     required this.reporterUserId,
     required this.status,
     required this.resolvedAt,
@@ -27,6 +29,7 @@ class SosAlertDto {
         complexId: json['complexId'] as String,
         flatId: json['flatId'] as String,
         flatNumber: json['flatNumber'] as String,
+        buildingName: json['buildingName'] as String,
         reporterUserId: json['reporterUserId'] as String,
         status: SosStatus.fromValue(json['status'] as int),
         resolvedAt: json['resolvedAt'] as String?,

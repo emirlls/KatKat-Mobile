@@ -23,11 +23,6 @@ class ComplexService {
 
   Future<void> delete(String id) => _apiClient.delete('/complexes/$id');
 
-  Future<ComplexDto> extendSubscription(String id, ExtendComplexSubscriptionDto input) async {
-    final data = await _apiClient.post('/complexes/$id/extend-subscription', body: input.toJson()) as Map<String, dynamic>;
-    return ComplexDto.fromJson(data);
-  }
-
   Future<void> recalculateScores() => _apiClient.post('/complexes/recalculate-scores');
 }
 

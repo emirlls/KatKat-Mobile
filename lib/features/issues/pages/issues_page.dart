@@ -9,6 +9,8 @@ import '../../../core/permissions/permissions.dart';
 import '../../../core/realtime/katkat_hub_events.dart';
 import '../../../core/realtime/signalr_service.dart';
 import '../../../core/widgets/widgets.dart';
+import '../../management/models/building.dart';
+import '../../management/services/building_service.dart';
 import '../models/issue.dart';
 import '../services/issue_service.dart';
 
@@ -26,6 +28,8 @@ class _IssuesPageState extends ConsumerState<IssuesPage> {
 
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
+  String? _buildingId;
+  Future<List<BuildingDto>>? _buildingsFuture;
   String? _createError;
 
   final List<void Function()> _unsubscribes = [];
@@ -49,6 +53,7 @@ class _IssuesPageState extends ConsumerState<IssuesPage> {
     for (final event in [KatKatHubEvents.issueCreated, KatKatHubEvents.issueInProgress, KatKatHubEvents.issueResolved]) {
       _unsubscribes.add(signalR.onHubEvent(event, (_) => _reload()));
     }
+    _buildingsFuture = ref.read(buildingServiceProvider).listByComplex(complexId);
     _reload();
   }
 
@@ -67,12 +72,14 @@ class _IssuesPageState extends ConsumerState<IssuesPage> {
       await ref.read(issueServiceProvider).create(
             CreateIssueDto(
               complexId: complexId,
+              buildingId: _buildingId,
               title: _titleController.text,
               description: _descriptionController.text.isEmpty ? null : _descriptionController.text,
             ),
           );
       _titleController.clear();
       _descriptionController.clear();
+      setState(() => _buildingId = null);
       _reload();
     } on ApiException catch (e) {
       setState(() => _createError = e.message);
@@ -139,6 +146,21 @@ class _IssuesPageState extends ConsumerState<IssuesPage> {
                     if (_createError != null) KatKatErrorBanner(message: _createError!),
                     KatKatInput(controller: _titleController, label: 'Başlık'),
                     KatKatTextarea(controller: _descriptionController, label: 'Açıklama'),
+                    FutureBuilder<List<BuildingDto>>(
+                      future: _buildingsFuture,
+                      builder: (context, snapshot) {
+                        final buildings = snapshot.data ?? [];
+                        return KatKatSelect<String>(
+                          label: 'Blok (opsiyonel)',
+                          value: _buildingId,
+                          items: [
+                            const DropdownMenuItem(value: null, child: Text('Genel (blok seçilmedi)')),
+                            for (final building in buildings) DropdownMenuItem(value: building.id, child: Text(building.name)),
+                          ],
+                          onChanged: (value) => setState(() => _buildingId = value),
+                        );
+                      },
+                    ),
                     Align(alignment: Alignment.centerLeft, child: KatKatButton(label: 'Bildir', onPressed: _handleCreate)),
                   ],
                 ),
@@ -157,7 +179,12 @@ class _IssuesPageState extends ConsumerState<IssuesPage> {
                           child: KatKatStack(
                             gap: 6,
                             children: [
-                              Text(issue.title, style: const TextStyle(fontWeight: FontWeight.w700)),
+                              KatKatRow(
+                                children: [
+                                  Text(issue.title, style: const TextStyle(fontWeight: FontWeight.w700)),
+                                  if (issue.buildingName != null) KatKatBadge(label: issue.buildingName!),
+                                ],
+                              ),
                               if (issue.description != null) Text(issue.description!),
                               KatKatBadge(
                                 tone: switch (issue.statuses) {

@@ -4,6 +4,8 @@ import '../../../core/models/common.dart';
 class IssueDto {
   final String id;
   final String complexId;
+  final String? buildingId;
+  final String? buildingName;
   final String reporterUserId;
   final String title;
   final String? description;
@@ -15,6 +17,8 @@ class IssueDto {
   const IssueDto({
     required this.id,
     required this.complexId,
+    required this.buildingId,
+    required this.buildingName,
     required this.reporterUserId,
     required this.title,
     required this.description,
@@ -27,6 +31,8 @@ class IssueDto {
   factory IssueDto.fromJson(Map<String, dynamic> json) => IssueDto(
         id: json['id'] as String,
         complexId: json['complexId'] as String,
+        buildingId: json['buildingId'] as String?,
+        buildingName: json['buildingName'] as String?,
         reporterUserId: json['reporterUserId'] as String,
         title: json['title'] as String,
         description: json['description'] as String?,
@@ -39,10 +45,11 @@ class IssueDto {
 
 class CreateIssueDto {
   final String complexId;
+  final String? buildingId;
   final String title;
   final String? description;
 
-  const CreateIssueDto({required this.complexId, required this.title, required this.description});
+  const CreateIssueDto({required this.complexId, required this.buildingId, required this.title, required this.description});
 
-  Map<String, dynamic> toJson() => {'complexId': complexId, 'title': title, 'description': description};
+  Map<String, dynamic> toJson() => {'complexId': complexId, 'buildingId': buildingId, 'title': title, 'description': description};
 }

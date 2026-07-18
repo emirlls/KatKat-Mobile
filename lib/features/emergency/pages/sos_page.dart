@@ -190,7 +190,7 @@ class _SosPageState extends ConsumerState<SosPage> {
                             for (final alert in alerts)
                               KatKatRow(
                                 children: [
-                                  Text('Daire: ${alert.flatNumber}'),
+                                  Text('${alert.buildingName} - Daire: ${alert.flatNumber}'),
                                   KatKatBadge(
                                     tone: alert.status == SosStatus.helpNeeded ? KatKatBadgeTone.danger : KatKatBadgeTone.success,
                                     label: alert.status.label,

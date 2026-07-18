@@ -21,6 +21,8 @@ class InviteRedemptionPage extends ConsumerStatefulWidget {
 }
 
 class _InviteRedemptionPageState extends ConsumerState<InviteRedemptionPage> {
+  final _nameController = TextEditingController();
+  final _surnameController = TextEditingController();
   final _userNameController = TextEditingController();
   final _emailController = TextEditingController();
   final _phoneController = TextEditingController();
@@ -30,6 +32,8 @@ class _InviteRedemptionPageState extends ConsumerState<InviteRedemptionPage> {
 
   @override
   void dispose() {
+    _nameController.dispose();
+    _surnameController.dispose();
     _userNameController.dispose();
     _emailController.dispose();
     _phoneController.dispose();
@@ -46,6 +50,8 @@ class _InviteRedemptionPageState extends ConsumerState<InviteRedemptionPage> {
       await ref.read(residentInvitationRedemptionServiceProvider).redeem(
             code: widget.code,
             userName: _userNameController.text,
+            name: _nameController.text,
+            surname: _surnameController.text,
             email: _emailController.text,
             phoneNumber: _phoneController.text,
             password: _passwordController.text,
@@ -89,6 +95,8 @@ class _InviteRedemptionPageState extends ConsumerState<InviteRedemptionPage> {
                   Text('KatKat', textAlign: TextAlign.center, style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600, color: colors.textHeading)),
                   Text('Daire Sakini Kaydı', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: colors.textHeading)),
                   if (_error != null) KatKatErrorBanner(message: _error!),
+                  KatKatInput(label: 'Ad', controller: _nameController, enabled: !_isSubmitting),
+                  KatKatInput(label: 'Soyad', controller: _surnameController, enabled: !_isSubmitting),
                   KatKatInput(label: 'Kullanıcı Adı', controller: _userNameController, enabled: !_isSubmitting),
                   KatKatInput(label: 'E-posta', controller: _emailController, enabled: !_isSubmitting, keyboardType: TextInputType.emailAddress),
                   KatKatInput(label: 'Telefon', controller: _phoneController, enabled: !_isSubmitting, keyboardType: TextInputType.phone),

@@ -9,8 +9,9 @@ import '../models/complex.dart';
 import '../services/complex_service.dart';
 import '../widgets/neighborhood_picker.dart';
 
-/// Mirrors `ComplexPage.tsx`: view/edit the caller's own site, extend its subscription, or delete
-/// it. If the caller has no site yet (a Manager whose admin-provisioned site is somehow missing),
+/// Mirrors `ComplexPage.tsx`: view/edit the caller's own site, or delete it. Subscription extension
+/// is admin-only now (see `AllSitesPage`/`admin_complex_service.dart`). If the caller has no site yet
+/// (a Manager whose admin-provisioned site is somehow missing),
 /// shows the same "contact your admin" notice the web app does - since sites are only ever
 /// created together with a Manager account by admin.
 class ComplexPage extends ConsumerStatefulWidget {
@@ -108,31 +109,6 @@ class _ComplexPageState extends ConsumerState<ComplexPage> {
     }
   }
 
-  Future<void> _handleExtendSubscription(ComplexDto complex) async {
-    final controller = TextEditingController();
-    final newEndDate = await showDialog<String>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Yeni abonelik bitiş tarihi'),
-        content: TextField(controller: controller, decoration: const InputDecoration(hintText: 'YYYY-AA-GG')),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: const Text('Vazgeç')),
-          TextButton(onPressed: () => Navigator.of(dialogContext).pop(controller.text), child: const Text('Tamam')),
-        ],
-      ),
-    );
-    if (newEndDate == null || newEndDate.isEmpty) return;
-    try {
-      await ref.read(complexServiceProvider).extendSubscription(complex.id, ExtendComplexSubscriptionDto(newEndDate: newEndDate));
-      _load(complex.id);
-      setState(() {});
-    } on ApiException catch (e) {
-      _showAlert(e.message);
-    } catch (_) {
-      _showAlert('Abonelik uzatılamadı.');
-    }
-  }
-
   void _showAlert(String message) {
     showDialog<void>(
       context: context,
@@ -217,7 +193,9 @@ class _ComplexPageState extends ConsumerState<ComplexPage> {
                             ),
                           ),
                           if (complex.address != null) Text(complex.address!),
-                          Text('Konum: ${complex.latitude}, ${complex.longitude}'),
+                          Text('Blok Sayısı: ${complex.buildingCount}'),
+                          Text('Daire Sayısı: ${complex.flatCount}'),
+                          Text('Yönetici: ${complex.managerUserName ?? '-'}'),
                           KatKatRow(
                             children: [
                               KatKatBadge(label: 'Abonelik başlangıcı: ${complex.subscriptionStartDate.substring(0, 10)}'),
@@ -226,15 +204,6 @@ class _ComplexPageState extends ConsumerState<ComplexPage> {
                                 label: 'Bitiş: ${complex.subscriptionEndDate?.substring(0, 10) ?? 'Süresiz'}',
                               ),
                             ],
-                          ),
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: KatKatButton(
-                              label: 'Aboneliği Uzat',
-                              size: KatKatButtonSize.sm,
-                              variant: KatKatButtonVariant.secondary,
-                              onPressed: () => _handleExtendSubscription(complex),
-                            ),
                           ),
                         ] else ...[
                           if (_editError != null) KatKatErrorBanner(message: _editError!),

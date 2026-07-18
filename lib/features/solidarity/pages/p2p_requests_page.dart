@@ -160,6 +160,8 @@ class _P2PRequestsPageState extends ConsumerState<P2PRequestsPage> {
                             gap: 6,
                             children: [
                               Text(request.title, style: const TextStyle(fontWeight: FontWeight.w700)),
+                              if (request.buildingName != null && request.flatNumber != null)
+                                KatKatBadge(label: '${request.buildingName} - Daire ${request.flatNumber}'),
                               if (request.description != null) Text(request.description!),
                               KatKatBadge(
                                 tone: switch (request.status) {

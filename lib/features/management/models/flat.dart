@@ -57,6 +57,8 @@ class FlatMemberDto {
   final String flatId;
   final String userId;
   final String userName;
+  final String? name;
+  final String? surname;
   final FlatMemberRole role;
 
   const FlatMemberDto({
@@ -64,6 +66,8 @@ class FlatMemberDto {
     required this.flatId,
     required this.userId,
     required this.userName,
+    required this.name,
+    required this.surname,
     required this.role,
   });
 
@@ -72,22 +76,8 @@ class FlatMemberDto {
         flatId: json['flatId'] as String,
         userId: json['userId'] as String,
         userName: json['userName'] as String,
+        name: json['name'] as String?,
+        surname: json['surname'] as String?,
         role: FlatMemberRole.fromValue(json['role'] as int),
       );
-}
-
-class UpdateResidentInfoDto {
-  final String userName;
-  final String email;
-  final String phoneNumber;
-
-  const UpdateResidentInfoDto({required this.userName, required this.email, required this.phoneNumber});
-
-  factory UpdateResidentInfoDto.fromJson(Map<String, dynamic> json) => UpdateResidentInfoDto(
-        userName: json['userName'] as String,
-        email: json['email'] as String,
-        phoneNumber: json['phoneNumber'] as String,
-      );
-
-  Map<String, dynamic> toJson() => {'userName': userName, 'email': email, 'phoneNumber': phoneNumber};
 }

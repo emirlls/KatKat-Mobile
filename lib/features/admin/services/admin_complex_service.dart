@@ -44,6 +44,11 @@ class AdminComplexService {
     final data = await _apiClient.get('/complexes/admin/$id/detail') as Map<String, dynamic>;
     return AdminSiteDetailDto.fromJson(data);
   }
+
+  Future<ComplexDto> extendSubscriptionAcrossAllTenants(String id, ExtendComplexSubscriptionDto input) async {
+    final data = await _apiClient.post('/complexes/admin/$id/extend-subscription', body: input.toJson()) as Map<String, dynamic>;
+    return ComplexDto.fromJson(data);
+  }
 }
 
 final adminComplexServiceProvider = Provider<AdminComplexService>((ref) => AdminComplexService(ref.watch(apiClientProvider)));

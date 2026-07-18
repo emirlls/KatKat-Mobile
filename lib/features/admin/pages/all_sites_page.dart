@@ -224,6 +224,30 @@ class _SiteRowState extends ConsumerState<_SiteRow> {
     }
   }
 
+  Future<void> _handleExtendSubscription() async {
+    final controller = TextEditingController();
+    final newEndDate = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Yeni abonelik bitiş tarihi'),
+        content: TextField(controller: controller, decoration: const InputDecoration(hintText: 'YYYY-AA-GG')),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: const Text('Vazgeç')),
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(controller.text), child: const Text('Tamam')),
+        ],
+      ),
+    );
+    if (newEndDate == null || newEndDate.isEmpty) return;
+    try {
+      await ref.read(adminComplexServiceProvider).extendSubscriptionAcrossAllTenants(widget.site.complex.id, ExtendComplexSubscriptionDto(newEndDate: newEndDate));
+      widget.onSaved();
+    } on ApiException catch (e) {
+      _showAlert(e.message);
+    } catch (_) {
+      _showAlert('Abonelik uzatılamadı.');
+    }
+  }
+
   Future<void> _handleToggleActive() async {
     if (widget.site.complex.isActive) {
       final confirmed = await showDialog<bool>(
@@ -311,6 +335,7 @@ class _SiteRowState extends ConsumerState<_SiteRow> {
                 variant: KatKatButtonVariant.secondary,
                 onPressed: _handleToggleActive,
               ),
+              KatKatButton(label: 'Aboneliği Uzat', size: KatKatButtonSize.sm, variant: KatKatButtonVariant.secondary, onPressed: _handleExtendSubscription),
               KatKatButton(label: 'Sil', size: KatKatButtonSize.sm, variant: KatKatButtonVariant.danger, onPressed: _handleDelete),
             ],
           ),

@@ -4,6 +4,10 @@ import '../../../core/models/common.dart';
 class P2PRequestDto {
   final String id;
   final String complexId;
+  final String? flatId;
+  final String? flatNumber;
+  final String? buildingId;
+  final String? buildingName;
   final String requesterUserId;
   final String title;
   final String? description;
@@ -15,6 +19,10 @@ class P2PRequestDto {
   const P2PRequestDto({
     required this.id,
     required this.complexId,
+    required this.flatId,
+    required this.flatNumber,
+    required this.buildingId,
+    required this.buildingName,
     required this.requesterUserId,
     required this.title,
     required this.description,
@@ -27,6 +35,10 @@ class P2PRequestDto {
   factory P2PRequestDto.fromJson(Map<String, dynamic> json) => P2PRequestDto(
         id: json['id'] as String,
         complexId: json['complexId'] as String,
+        flatId: json['flatId'] as String?,
+        flatNumber: json['flatNumber'] as String?,
+        buildingId: json['buildingId'] as String?,
+        buildingName: json['buildingName'] as String?,
         requesterUserId: json['requesterUserId'] as String,
         title: json['title'] as String,
         description: json['description'] as String?,

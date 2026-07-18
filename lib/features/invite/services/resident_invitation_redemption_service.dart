@@ -13,6 +13,8 @@ class ResidentInvitationRedemptionService {
   Future<void> redeem({
     required String code,
     required String userName,
+    required String name,
+    required String surname,
     required String email,
     required String phoneNumber,
     required String password,
@@ -20,6 +22,8 @@ class ResidentInvitationRedemptionService {
     return _apiClient.post('/resident-invitations/redeem', body: {
       'code': code,
       'userName': userName,
+      'name': name,
+      'surname': surname,
       'email': email,
       'phoneNumber': phoneNumber,
       'password': password,

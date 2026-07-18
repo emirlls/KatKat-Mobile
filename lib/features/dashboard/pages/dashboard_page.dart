@@ -25,7 +25,7 @@ const _shortcuts = [
   _Shortcut(
     to: '/complexes',
     title: 'Sitem',
-    description: 'Site bilgilerini düzenle, aboneliği uzat.',
+    description: 'Site bilgilerini görüntüle ve düzenle.',
     permission: Permissions.complexesUpdate,
   ),
   _Shortcut(to: '/expenses', title: 'Giderler', description: 'Ortak giderleri ve daire paylarını takip et.'),

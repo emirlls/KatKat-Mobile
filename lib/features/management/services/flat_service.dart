@@ -56,16 +56,6 @@ class FlatService {
   }
 
   Future<void> removeMember(String memberId) => _apiClient.delete('/flat-members/$memberId');
-
-  Future<UpdateResidentInfoDto> getResidentInfo(String memberId) async {
-    final data = await _apiClient.get('/flat-members/$memberId/resident-info') as Map<String, dynamic>;
-    return UpdateResidentInfoDto.fromJson(data);
-  }
-
-  Future<FlatMemberDto> updateResidentInfo(String memberId, UpdateResidentInfoDto input) async {
-    final data = await _apiClient.put('/flat-members/$memberId/resident-info', body: input.toJson()) as Map<String, dynamic>;
-    return FlatMemberDto.fromJson(data);
-  }
 }
 
 final flatServiceProvider = Provider<FlatService>((ref) => FlatService(ref.watch(apiClientProvider)));

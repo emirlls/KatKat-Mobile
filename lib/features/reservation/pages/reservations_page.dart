@@ -294,6 +294,8 @@ class _ResourceReservationsState extends ConsumerState<_ResourceReservations> {
                       gap: 4,
                       children: [
                         Text('${reservation.startTime} — ${reservation.endTime}'),
+                        if (reservation.buildingName != null && reservation.flatNumber != null)
+                          Text('Sakin: ${reservation.buildingName} - Daire ${reservation.flatNumber}'),
                         KatKatRow(
                           children: [
                             KatKatBadge(tone: _statusTone(reservation.status), label: reservation.status.label),

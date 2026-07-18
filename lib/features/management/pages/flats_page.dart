@@ -11,7 +11,7 @@ import '../services/resident_invitation_service.dart';
 
 /// Mirrors `FlatsPage.tsx`: list/create/edit/delete Flats for one Building, plus per-flat
 /// resident-invitation generation, self-join requests, and an expandable FlatMembers section
-/// (approve/promote/remove/edit-info).
+/// (approve/promote/remove). Managers cannot edit a resident's username/email/phone.
 class FlatsPage extends ConsumerStatefulWidget {
   final String buildingId;
 
@@ -307,11 +307,6 @@ class _FlatMembersSection extends ConsumerStatefulWidget {
 class _FlatMembersSectionState extends ConsumerState<_FlatMembersSection> {
   Future<List<FlatMemberDto>>? _future;
   String? _actionError;
-  String? _editingMemberId;
-  final _userNameController = TextEditingController();
-  final _emailController = TextEditingController();
-  final _phoneController = TextEditingController();
-  String? _residentInfoError;
 
   @override
   void initState() {
@@ -323,14 +318,6 @@ class _FlatMembersSectionState extends ConsumerState<_FlatMembersSection> {
   void didUpdateWidget(covariant _FlatMembersSection oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.refreshKey != widget.refreshKey) _reload();
-  }
-
-  @override
-  void dispose() {
-    _userNameController.dispose();
-    _emailController.dispose();
-    _phoneController.dispose();
-    super.dispose();
   }
 
   void _reload() {
@@ -366,41 +353,6 @@ class _FlatMembersSectionState extends ConsumerState<_FlatMembersSection> {
     await _runAction(() => ref.read(flatServiceProvider).removeMember(member.id));
   }
 
-  Future<void> _startEditResidentInfo(String memberId) async {
-    setState(() => _residentInfoError = null);
-    try {
-      final info = await ref.read(flatServiceProvider).getResidentInfo(memberId);
-      setState(() {
-        _userNameController.text = info.userName;
-        _emailController.text = info.email;
-        _phoneController.text = info.phoneNumber;
-        _editingMemberId = memberId;
-      });
-    } on ApiException catch (e) {
-      setState(() => _actionError = e.message);
-    } catch (_) {
-      setState(() => _actionError = 'Sakin bilgisi alınamadı.');
-    }
-  }
-
-  Future<void> _handleSaveResidentInfo() async {
-    final id = _editingMemberId;
-    if (id == null) return;
-    setState(() => _residentInfoError = null);
-    try {
-      await ref.read(flatServiceProvider).updateResidentInfo(
-            id,
-            UpdateResidentInfoDto(userName: _userNameController.text, email: _emailController.text, phoneNumber: _phoneController.text),
-          );
-      setState(() => _editingMemberId = null);
-      _reload();
-    } on ApiException catch (e) {
-      setState(() => _residentInfoError = e.message);
-    } catch (_) {
-      setState(() => _residentInfoError = 'Sakin bilgisi güncellenemedi.');
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<List<FlatMemberDto>>(
@@ -421,57 +373,35 @@ class _FlatMembersSectionState extends ConsumerState<_FlatMembersSection> {
           children: [
             if (_actionError != null) KatKatErrorBanner(message: _actionError!),
             for (final member in members)
-              _editingMemberId == member.id
-                  ? KatKatStack(
-                      children: [
-                        if (_residentInfoError != null) KatKatErrorBanner(message: _residentInfoError!),
-                        KatKatRow(
-                          children: [
-                            SizedBox(width: 140, child: KatKatInput(controller: _userNameController, label: 'Kullanıcı Adı')),
-                            SizedBox(width: 180, child: KatKatInput(controller: _emailController, label: 'E-posta')),
-                            SizedBox(width: 140, child: KatKatInput(controller: _phoneController, label: 'Telefon')),
-                          ],
-                        ),
-                        KatKatRow(
-                          children: [
-                            KatKatButton(label: 'Kaydet', onPressed: _handleSaveResidentInfo),
-                            KatKatButton(label: 'Vazgeç', variant: KatKatButtonVariant.secondary, onPressed: () => setState(() => _editingMemberId = null)),
-                          ],
-                        ),
-                      ],
-                    )
-                  : KatKatRow(
-                      children: [
-                        KatKatBadge(label: member.role.label),
-                        Text(member.userName),
-                        if (member.role == FlatMemberRole.unverifiedResident)
-                          KatKatButton(
-                            label: 'Onayla',
-                            size: KatKatButtonSize.sm,
-                            variant: KatKatButtonVariant.secondary,
-                            onPressed: () => _runAction(() => ref.read(flatServiceProvider).approve(member.id)),
-                          ),
-                        if (member.role == FlatMemberRole.resident)
-                          KatKatButton(
-                            label: 'Yönetici Yap',
-                            size: KatKatButtonSize.sm,
-                            variant: KatKatButtonVariant.secondary,
-                            onPressed: () => _runAction(() => ref.read(flatServiceProvider).promoteToManager(member.id)),
-                          ),
-                        KatKatButton(
-                          label: 'Bilgilerini Düzenle',
-                          size: KatKatButtonSize.sm,
-                          variant: KatKatButtonVariant.secondary,
-                          onPressed: () => _startEditResidentInfo(member.id),
-                        ),
-                        KatKatButton(
-                          label: 'Çıkar',
-                          size: KatKatButtonSize.sm,
-                          variant: KatKatButtonVariant.danger,
-                          onPressed: () => _handleRemove(member),
-                        ),
-                      ],
+              Builder(builder: (context) {
+                final fullName = [member.name, member.surname].where((s) => s != null && s.isNotEmpty).join(' ');
+                return KatKatRow(
+                  children: [
+                    KatKatBadge(label: member.role.label),
+                    Text(fullName.isEmpty ? member.userName : '${member.userName} ($fullName)'),
+                    if (member.role == FlatMemberRole.unverifiedResident)
+                      KatKatButton(
+                        label: 'Onayla',
+                        size: KatKatButtonSize.sm,
+                        variant: KatKatButtonVariant.secondary,
+                        onPressed: () => _runAction(() => ref.read(flatServiceProvider).approve(member.id)),
+                      ),
+                    if (member.role == FlatMemberRole.resident)
+                      KatKatButton(
+                        label: 'Yönetici Yap',
+                        size: KatKatButtonSize.sm,
+                        variant: KatKatButtonVariant.secondary,
+                        onPressed: () => _runAction(() => ref.read(flatServiceProvider).promoteToManager(member.id)),
+                      ),
+                    KatKatButton(
+                      label: 'Çıkar',
+                      size: KatKatButtonSize.sm,
+                      variant: KatKatButtonVariant.danger,
+                      onPressed: () => _handleRemove(member),
                     ),
+                  ],
+                );
+              }),
           ],
         );
       },

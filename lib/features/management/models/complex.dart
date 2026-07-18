@@ -13,6 +13,9 @@ class ComplexDto {
   final String subscriptionStartDate;
   final String? subscriptionEndDate;
   final bool isActive;
+  final int buildingCount;
+  final int flatCount;
+  final String? managerUserName;
 
   const ComplexDto({
     required this.id,
@@ -26,6 +29,9 @@ class ComplexDto {
     required this.subscriptionStartDate,
     required this.subscriptionEndDate,
     required this.isActive,
+    required this.buildingCount,
+    required this.flatCount,
+    required this.managerUserName,
   });
 
   factory ComplexDto.fromJson(Map<String, dynamic> json) => ComplexDto(
@@ -40,6 +46,9 @@ class ComplexDto {
         subscriptionStartDate: json['subscriptionStartDate'] as String,
         subscriptionEndDate: json['subscriptionEndDate'] as String?,
         isActive: json['isActive'] as bool,
+        buildingCount: json['buildingCount'] as int,
+        flatCount: json['flatCount'] as int,
+        managerUserName: json['managerUserName'] as String?,
       );
 }
 
